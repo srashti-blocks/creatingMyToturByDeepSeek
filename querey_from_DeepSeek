@@ -1,0 +1,34 @@
+<?php
+require 'vendor/autoload.php';
+use GuzzleHttp\Client;
+
+// Initialize the HTTP client
+$client = new Client([
+    'base_uri' => getenv('OPENAI_BASE_URL'),
+    'headers' => [
+        'Authorization' => 'Bearer ' . getenv('OPENAI_API_KEY'),
+        'Content-Type' => 'application/json',
+    ]
+]);
+
+// Define a simple query to test the AI's capabilities
+$prompt = "Can you tell me an engineering joke?";
+
+// Create a tutoring session query request to get the AI's explanation
+$response = $client->post('/v1/chat/completions', [
+    'json' => [
+        'model' => 'deepseek-ai/DeepSeek-V3',
+        'messages' => [
+            ['role' => 'user', 'content' => $prompt]
+        ]
+    ]
+]);
+
+// Extract the tutor's response from the API result
+$body = $response->getBody();
+$data = json_decode($body, true);
+$reply = trim($data['choices'][0]['message']['content']);
+
+// Display the query and the tutor's explanation
+echo "Query: " . $prompt . "\n";
+echo "Answer: " . $reply . "\n";
